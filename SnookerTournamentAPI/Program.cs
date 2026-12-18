@@ -32,13 +32,16 @@ namespace SnookerTournamentAPI
 
             var app = builder.Build();
 
-            // Skapa databas och lägg in startdata
-            using (var scope = app.Services.CreateScope())
+            // Skapa databas och lägg in startdata (hoppas över i integrationstester)
+            if (!app.Environment.IsEnvironment("Testing"))
             {
-                var context = scope.ServiceProvider
-                    .GetRequiredService<ApplicationDbContext>();
+                using (var scope = app.Services.CreateScope())
+                {
+                    var context = scope.ServiceProvider
+                        .GetRequiredService<ApplicationDbContext>();
 
-                await DataInitializer.InitializeAsync(context);
+                    await DataInitializer.InitializeAsync(context);
+                }
             }
 
             // Configure the HTTP request pipeline.

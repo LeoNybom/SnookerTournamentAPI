@@ -1,0 +1,163 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
+using SnookerTournamentAPI.Data;
+using SnookerTournamentAPI.Models;
+
+namespace SnookerTournamentAPI.Tests
+{
+    // Integrationstester mot riktig HTTP och testdatabas.
+    // Krav: KRAV-03 till KRAV-07 via API:t.
+    public class TournamentsApiTests : IClassFixture<TestWebApplicationFactory>
+    {
+        private readonly TestWebApplicationFactory _factory;
+        private readonly HttpClient _client;
+
+        public TournamentsApiTests(TestWebApplicationFactory factory)
+        {
+            _factory = factory;
+            _factory.ResetDatabase();
+            _client = factory.CreateClient();
+        }
+
+        // Automatiserat API-test för KRAV-03 och KRAV-06:
+        // en registrerad spelare kan anmälas och syns i deltagarlistan.
+        [Fact]
+        public async Task RegisterPlayer_RegisteredPlayer_Returns200AndAppearsInParticipantList()
+        {
+            // Arrange
+            var tournamentId = SeedTournament();
+            var playerId = SeedPlayers(1)[0];
+
+            // Act
+            var response = await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", playerId);
+            var participants = await _client.GetFromJsonAsync<List<Player>>(
+                $"/api/tournaments/{tournamentId}/players");
+
+            // Assert
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Contains(participants!, p => p.Id == playerId);
+        }
+
+        [Fact]
+        public async Task RegisterPlayer_UnregisteredPlayer_Returns404()
+        {
+            // Arrange
+            var tournamentId = SeedTournament();
+
+            // Act
+            var response = await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", 999);
+
+            // Assert
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task RegisterPlayer_SamePlayerTwice_Returns409()
+        {
+            // Arrange
+            var tournamentId = SeedTournament();
+            var playerId = SeedPlayers(1)[0];
+            await _client.PostAsJsonAsync($"/api/tournaments/{tournamentId}/registrations", playerId);
+
+            // Act
+            var response = await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", playerId);
+
+            // Assert
+            Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task RegisterPlayer_SeventeenthPlayer_Returns409()
+        {
+            // Arrange
+            var tournamentId = SeedTournament();
+            var playerIds = SeedPlayers(17);
+            SeedRegistrations(tournamentId, playerIds.Take(16));
+
+            // Act
+            var response = await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", playerIds[16]);
+
+            // Assert
+            Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task DrawMatches_SevenPlayers_Returns400()
+        {
+            // Arrange
+            var tournamentId = SeedTournament();
+            var playerIds = SeedPlayers(7);
+            SeedRegistrations(tournamentId, playerIds);
+
+            // Act
+            var response = await _client.PostAsync(
+                $"/api/tournaments/{tournamentId}/draw", null);
+
+            // Assert
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task DrawMatches_EightPlayers_Returns200AndFourMatches()
+        {
+            // Arrange
+            var tournamentId = SeedTournament();
+            var playerIds = SeedPlayers(8);
+            SeedRegistrations(tournamentId, playerIds);
+
+            // Act
+            var response = await _client.PostAsync(
+                $"/api/tournaments/{tournamentId}/draw", null);
+            var matches = await response.Content.ReadFromJsonAsync<List<Match>>();
+
+            // Assert
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal(4, matches!.Count);
+        }
+
+        // Testdata skapas direkt i testdatabasen så att testerna inte beror av startdata.
+        private int SeedTournament()
+        {
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var tournament = new Tournament { Name = "Testturnering" };
+            db.Tournaments.Add(tournament);
+            db.SaveChanges();
+            return tournament.Id;
+        }
+
+        private List<int> SeedPlayers(int count)
+        {
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var players = Enumerable.Range(1, count)
+                .Select(i => new Player
+                {
+                    FirstName = "Spelare",
+                    LastName = i.ToString(),
+                    Email = $"spelare{i}@test.se"
+                })
+                .ToList();
+            db.Players.AddRange(players);
+            db.SaveChanges();
+            return players.Select(p => p.Id).ToList();
+        }
+
+        private void SeedRegistrations(int tournamentId, IEnumerable<int> playerIds)
+        {
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            db.TournamentRegistrations.AddRange(playerIds.Select(id => new TournamentRegistration
+            {
+                TournamentId = tournamentId,
+                PlayerId = id
+            }));
+            db.SaveChanges();
+        }
+    }
+}

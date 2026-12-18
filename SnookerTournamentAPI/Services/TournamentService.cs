@@ -7,6 +7,9 @@ namespace SnookerTournamentAPI.Services
 {
     public class TournamentService : ITournamentService
     {
+        private const int MaxParticipants = 16;
+        private const int MinParticipantsForDraw = 8;
+
         private readonly ITournamentRepository _tournamentRepository;
         private readonly IPlayerRepository _playerRepository;
 
@@ -42,11 +45,11 @@ namespace SnookerTournamentAPI.Services
             if (player is null)
                 return RegistrationResult.PlayerNotFound;
 
-            // TODO KRAV-04:
-            // Förhindra dubbelanmälan.
+            if (await _tournamentRepository.IsPlayerRegisteredAsync(tournamentId, playerId))
+                return RegistrationResult.AlreadyRegistered;
 
-            // TODO KRAV-05:
-            // Maximalt 16 deltagare.
+            if (await _tournamentRepository.GetRegistrationCountAsync(tournamentId) >= MaxParticipants)
+                return RegistrationResult.TournamentFull;
 
             var registration = new TournamentRegistration
             {
@@ -69,8 +72,6 @@ namespace SnookerTournamentAPI.Services
             var players = await _tournamentRepository
                 .GetPlayersAsync(tournamentId);
 
-            // Skapa lottningen
-            // Vad händer om någon försöker lotta sju spelare?
             var matches = CreateDraw(tournamentId, players);
 
             await _tournamentRepository.AddMatchesAsync(matches);
@@ -80,13 +81,24 @@ namespace SnookerTournamentAPI.Services
 
         private List<Match> CreateDraw(int tournamentId, List<Player> players)
         {
-            // TODO KRAV-07:
-            // Kontrollera minst 8 deltagare och jämnt antal.
-            // Slumpa och para ihop spelarna.
-            // Varje spelare får förekomma en gång.
-            // Hantera även försök till otillåten lottning.
+            if (players.Count < MinParticipantsForDraw || players.Count % 2 != 0)
+                throw new InvalidOperationException(
+                    "Lottning kräver minst 8 spelare och ett jämnt antal.");
 
-            throw new NotImplementedException();
+            var shuffled = players.OrderBy(_ => Random.Shared.Next()).ToList();
+
+            var matches = new List<Match>();
+            for (int i = 0; i < shuffled.Count; i += 2)
+            {
+                matches.Add(new Match
+                {
+                    TournamentId = tournamentId,
+                    Player1Id = shuffled[i].Id,
+                    Player2Id = shuffled[i + 1].Id
+                });
+            }
+
+            return matches;
         }
     }
 }
