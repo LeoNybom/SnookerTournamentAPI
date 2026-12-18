@@ -120,6 +120,46 @@ namespace SnookerTournamentAPI.Tests
             Assert.Equal(4, matches!.Count);
         }
 
+        [Fact]
+        public async Task GetAllTournaments_AfterSeed_Returns200AndContainsTournament()
+        {
+            // Arrange
+            var tournamentId = SeedTournament();
+
+            // Act
+            var response = await _client.GetAsync("/api/tournaments");
+            var tournaments = await response.Content.ReadFromJsonAsync<List<Tournament>>();
+
+            // Assert
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Contains(tournaments!, t => t.Id == tournamentId);
+        }
+
+        [Fact]
+        public async Task GetTournamentById_ExistingId_Returns200AndTournament()
+        {
+            // Arrange
+            var tournamentId = SeedTournament();
+
+            // Act
+            var response = await _client.GetAsync($"/api/tournaments/{tournamentId}");
+            var tournament = await response.Content.ReadFromJsonAsync<Tournament>();
+
+            // Assert
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal(tournamentId, tournament!.Id);
+        }
+
+        [Fact]
+        public async Task GetTournamentById_UnknownId_Returns404()
+        {
+            // Act
+            var response = await _client.GetAsync("/api/tournaments/999");
+
+            // Assert
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
         // Testdata skapas direkt i testdatabasen så att testerna inte beror av startdata.
         private int SeedTournament()
         {

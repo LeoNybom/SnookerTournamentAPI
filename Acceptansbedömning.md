@@ -1,7 +1,7 @@
 # Acceptansbedömning: Snooker Tournament API
 
 **Datum:** 2026-12-18
-**Testresultat som ligger till grund:** `dotnet test`: 22 av 22 gröna (12 enhetstester, 10 integrationstester). Testfallen TC-01 till TC-18 finns i [TestPlan.md](TestPlan.md).
+**Testresultat som ligger till grund:** `dotnet test`: 25 av 25 gröna (12 enhetstester, 13 integrationstester). Testfallen TC-01 till TC-18 finns i [TestPlan.md](TestPlan.md).
 
 ## Bedömning per krav
 

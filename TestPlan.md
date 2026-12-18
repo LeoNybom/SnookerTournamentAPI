@@ -63,6 +63,9 @@ System and acceptance testing are covered by the integration tests and by the ac
 | TC-17 | KRAV-07 | `DrawMatches_SevenPlayers_Returns400` | Integration | Negative | 400 |
 | TC-18 | KRAV-07 | `DrawMatches_EightPlayers_Returns200AndFourMatches` | Integration | Positive | 200, 4 matches |
 | TC-19 | KRAV-02 | `GetAllPlayers_AfterPost_Returns200AndContainsPlayer` | Integration | Positive | 200, player in list |
+| TC-20 | Existing | `GetAllTournaments_AfterSeed_Returns200AndContainsTournament` | Integration | Positive | 200, tournament in list |
+| TC-21 | Existing | `GetTournamentById_ExistingId_Returns200AndTournament` | Integration | Positive | 200, correct tournament |
+| TC-22 | Existing | `GetTournamentById_UnknownId_Returns404` | Integration | Negative | 404 |
 
 Note: TC-09 and TC-14 pass on the first run. The code already implemented that behavior when the tests were written.
 
@@ -94,7 +97,7 @@ The system is accepted when:
 ## 9. Exit criteria
 
 Testing is complete when:
-- All planned test cases (TC-01 to TC-19) have been run
+- All planned test cases (TC-01 to TC-22) have been run
 - No open blocking defects remain
 - The acceptance assessment is documented for KRAV-01 to KRAV-07
 - Test results are recorded
