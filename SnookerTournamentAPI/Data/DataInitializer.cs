@@ -17,15 +17,15 @@ namespace SnookerTournamentAPI.Data
             {
                 var players = new List<Player>
             {
-                new() { FirstName = "Ronnie", LastName = "O'Sullivan", Email = "ronnie@example.com" },
-                new() { FirstName = "Judd", LastName = "Trump", Email = "judd@example.com" },
-                new() { FirstName = "Mark", LastName = "Selby", Email = "selby@example.com" },
-                new() { FirstName = "Neil", LastName = "Robertson", Email = "neil@example.com" },
-                new() { FirstName = "John", LastName = "Higgins", Email = "john@example.com" },
-                new() { FirstName = "Mark", LastName = "Williams", Email = "williams@example.com" },
-                new() { FirstName = "Shaun", LastName = "Murphy", Email = "murphy@example.com" },
-                new() { FirstName = "Kyren", LastName = "Wilson", Email = "kyren@example.com" },
-                new() { FirstName = "Robert", LastName = "Johansson", Email = "robert@example.com" }
+                new() { FirstName = "Ronnie", LastName = "O'Sullivan", Email = "ronnie@snooker.com" },
+                new() { FirstName = "Judd", LastName = "Trump", Email = "judd@snooker.com" },
+                new() { FirstName = "Mark", LastName = "Selby", Email = "selby@snooker.com" },
+                new() { FirstName = "Neil", LastName = "Robertson", Email = "neil@snooker.com" },
+                new() { FirstName = "John", LastName = "Higgins", Email = "john@snooker.com" },
+                new() { FirstName = "Mark", LastName = "Williams", Email = "williams@snooker.com" },
+                new() { FirstName = "Shaun", LastName = "Murphy", Email = "murphy@snooker.com" },
+                new() { FirstName = "Kyren", LastName = "Wilson", Email = "kyren@snooker.com" },
+                new() { FirstName = "Robert", LastName = "Johansson", Email = "robert@snooker.com" }
             };
 
                 await context.Players.AddRangeAsync(players);
