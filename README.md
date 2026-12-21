@@ -60,31 +60,25 @@ Grunddata är till för manuell kontroll i Swagger. Automatiserade tester ska sk
 | GET | `/api/tournaments/{id}` | Hämta turnering med ID |
 | POST | `/api/tournaments/{id}/registrations` | Anmäl en spelare till turneringen |
 | GET | `/api/tournaments/{id}/players` | Hämta turneringens deltagare |
-| POST | `/api/tournaments/{id}/draw` | Lotta deltagare till matcher (**inte implementerad än**) |
+| POST | `/api/tournaments/{id}/draw` | Lotta deltagare till matcher (minst 8 och jämnt antal) |
 
 Vid anmälan tar `POST /api/tournaments/{id}/registrations` emot ett **heltal** (`playerId`) som JSON i request body, till exempel `1` – inte ett objekt som `{ "playerId": 1 }`.
 
-## Vad återstår i examinationsuppgiften?
+## Implementerade krav
 
-Följ den separata **inlämningsuppgiften** för fullständig kravspecifikation, G/VG-kriterier och dokumentation.
-
-Startprojektet innehåller medvetet ofärdiga funktioner:
-
-- **KRAV-01:** Förhindra registrering av spelare med samma e-postadress.
-- **KRAV-04:** Förhindra att en spelare anmäls två gånger till samma turnering.
-- **KRAV-05:** Begränsa antalet deltagare till 16 per turnering.
-- **KRAV-07:** Implementera lottning och hantering av otillåtna lottningar.
-
-Studenterna ska även verifiera befintlig funktionalitet, skriva enhetstester och integrationstester samt dokumentera testresultat enligt inlämningsuppgiften.
+Alla affärsregler KRAV-01 till KRAV-07 är implementerade med TDD. Se [TestPlan.md](TestPlan.md) för testfallen, [Acceptansbedömning.md](Acceptansbedömning.md) för resultatet och [Felrapport.md](Felrapport.md) för dokumenterade fel.
 
 ## Testning
 
-Enhetstester kan isolera serviceberoenden genom att mocka repositoryinterfaces, exempelvis med **Moq**.
+Kör alla tester från projektmappen:
 
-Integrationstester ska testa API:t genom HTTP-anrop och använda en **separat, isolerad testdatabas**. De får inte använda eller ändra `SnookerMatchDb`. En möjlig lösning är `WebApplicationFactory` med SQLite InMemory eller en separat SQL Server-testdatabas. Startprojektets automatiska databasinitiering behöver hanteras korrekt i testmiljön.
+```bash
+dotnet test SnookerTournamentAPI.slnx
+```
 
-Eventuella testprojekt skapas som en del av examinationen. Följ uppgiftens instruktioner och bedömningskriterier.
+Testerna är uppdelade i två grupper:
 
-## Viktigt
+- **Enhetstester** (`PlayerServiceTests`, `TournamentServiceTests`, `PlayersControllerTests`) använder **Moq** för att mocka repositories. Ingen databas behövs.
+- **Integrationstester** (`PlayersApiTests`, `TournamentsApiTests`) använder `WebApplicationFactory` och `HttpClient`. De körs mot en **SQLite in-memory-databas**, aldrig mot `SnookerMatchDb`. Miljön `Testing` hoppar över startdata, och varje testklass skapar sin egen testdata.
 
-Detta är ett **startprojekt**, inte en färdig lösning. Vissa endpoints kan returnera fel eller tillåta beteenden som strider mot kravspecifikationen. Det är avsiktligt och ska åtgärdas genom testdriven utveckling.
+Testerna är oberoende av startdatan och kan köras upprepade gånger med samma resultat.

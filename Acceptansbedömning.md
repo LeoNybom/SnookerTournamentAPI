@@ -1,15 +1,15 @@
 # Acceptansbedömning: Snooker Tournament API
 
-**Datum:** 2026-12-18
-**Testresultat som ligger till grund:** `dotnet test`: 25 av 25 gröna (12 enhetstester, 13 integrationstester). Testfallen TC-01 till TC-18 finns i [TestPlan.md](TestPlan.md).
+**Datum:** 2026-12-21
+**Testresultat som ligger till grund:** `dotnet test`: 27 av 27 gröna (13 enhetstester, 14 integrationstester). Testfallen TC-01 till TC-24 finns i [TestPlan.md](TestPlan.md).
 
 ## Bedömning per krav
 
 | Krav | Resultat | Kommentar |
 |---|---|---|
-| KRAV-01 Registrera spelare | Godkänd | Spelare registreras (TC-01, 201). Dubblett-e-post nekas med 409 (TC-02, TC-03 till TC-05). Felet i [Felrapport.md](Felrapport.md) är åtgärdat. |
+| KRAV-01 Registrera spelare | Godkänd | Spelare registreras (TC-01, 201). Dubblett-e-post nekas med 409 (TC-02, TC-03 till TC-05). Felet i [Felrapport.md](Felrapport.md) är åtgärdat. Hela flödet skapa, anmäl, lista testas i TC-24. |
 | KRAV-02 Visa spelare | Godkänd | Hämta alla spelare fungerar (TC-19). Hämta en spelare på Id fungerar (TC-01) och okänt Id ger 404 (TC-06). |
-| KRAV-03 Anmälan till turnering | Godkänd | Registrerad spelare anmäls (TC-07, 200) och syns i deltagarlistan. Oregistrerad spelare nekas med 404 (TC-08). Gränsen 15 tillåts (TC-09). |
+| KRAV-03 Anmälan till turnering | Godkänd | Registrerad spelare anmäls (TC-07, 200) och syns i deltagarlistan. Oregistrerad spelare nekas med 404 (TC-08) och av enhetstestet TC-23. Gränsen 15 tillåts (TC-09). |
 | KRAV-04 Dubbelanmälan | Godkänd | Samma spelare två gånger ger 409 (TC-10). Enhetstestet TC-11 bekräftar att ingen rad sparas. |
 | KRAV-05 Max 16 deltagare | Godkänd | 17:e spelaren nekas med 409 (TC-12). Enhetstestet TC-13 kontrollerar att en full turnering inte tar emot fler. |
 | KRAV-06 Visa deltagare | Godkänd | Deltagarlistan innehåller den anmälda spelaren (TC-07). Testet täcker ett fall: en turnering med en deltagare. |

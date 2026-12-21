@@ -83,6 +83,28 @@ namespace SnookerTournamentAPI.Tests
             tournamentRepository.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Once);
         }
 
+        [Fact]
+        public async Task RegisterPlayerAsync_PlayerNotRegistered_ReturnsPlayerNotFoundAndDoesNotAdd()
+        {
+            // Arrange
+            var tournamentRepository = new Mock<ITournamentRepository>();
+            var playerRepository = new Mock<IPlayerRepository>();
+
+            tournamentRepository.Setup(r => r.GetByIdAsync(1))
+                .ReturnsAsync(new Tournament { Id = 1 });
+            playerRepository.Setup(r => r.GetByIdAsync(99))
+                .ReturnsAsync((Player?)null);
+
+            var service = new TournamentService(tournamentRepository.Object, playerRepository.Object);
+
+            // Act
+            var result = await service.RegisterPlayerAsync(1, 99);
+
+            // Assert
+            Assert.Equal(RegistrationResult.PlayerNotFound, result);
+            tournamentRepository.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never);
+        }
+
         [Theory]
         [InlineData(8)]
         [InlineData(16)]

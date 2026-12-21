@@ -40,6 +40,27 @@ namespace SnookerTournamentAPI.Tests
             Assert.Contains(participants!, p => p.Id == playerId);
         }
 
+        // Hela flödet enbart via API:t: skapa spelare, anmäl, hämta deltagare.
+        [Fact]
+        public async Task CreatePlayerThenRegister_PlayerAppearsInParticipantList()
+        {
+            // Arrange
+            var tournamentId = SeedTournament();
+            var newPlayer = new Player { FirstName = "Flöde", LastName = "Test", Email = "flode@test.se" };
+            var created = await (await _client.PostAsJsonAsync("/api/players", newPlayer))
+                .Content.ReadFromJsonAsync<Player>();
+
+            // Act
+            var registerResponse = await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", created!.Id);
+            var participants = await _client.GetFromJsonAsync<List<Player>>(
+                $"/api/tournaments/{tournamentId}/players");
+
+            // Assert
+            Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
+            Assert.Contains(participants!, p => p.Id == created.Id);
+        }
+
         [Fact]
         public async Task RegisterPlayer_UnregisteredPlayer_Returns404()
         {
