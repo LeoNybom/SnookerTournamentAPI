@@ -28,7 +28,7 @@ Steg 4 svarar `409 Conflict` med meddelandet "E-postadressen finns redan.", och 
 
 Steg 4 kastar `InvalidOperationException: E-postadressen finns redan.` som inte hanteras. Servern svarar med ett serverfel (`500 Internal Server Error`).
 
-Observation: Enhetstestet `Create_DuplicateEmail_ReturnsConflict` visade att undantaget bubblar upp ur controllern innan åtgärden. Själva HTTP-statuskoden 500 är inte observerad i felläget utan är en följd av ASP.NET Core:s standardhantering av ohanterade undantag.
+Observerat 2026-12-21 på commit `f1a6255` mot en separat databas (`SnookerMatchDb_Repro`): första anropet gav `201`, det andra gav `500`. Stacktrace visar att undantaget bubblar upp från `PlayerService.CreateAsync` genom `PlayersController.Create`.
 
 ## Frekvens
 
@@ -44,7 +44,7 @@ Inga i denna rapport. Lägg till Swagger-skärmdump och serverloggen om läraren
 - Ramverk: .NET 8 (`net8.0`)
 - Entity Framework Core: 8.0.33
 - Testramverk: xUnit 2.5.3, Moq 4.21.0
-- Databas: SQL Server (lokal `localhost`), ej testad i felläget. Testerna körs mot SQLite in-memory.
+- Databas: SQL Server (lokal `localhost`), reproducerat mot en separat databas. Testerna körs mot SQLite in-memory.
 
 ## Åtgärd och verifiering
 
