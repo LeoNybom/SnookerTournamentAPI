@@ -24,7 +24,7 @@ Projektet är ett **ASP.NET Core Web API** för att hantera spelare, snookerturn
 1. Klona repositoryt:
 
    ```bash
-   git clone https://github.com/robertjohansson-sys/SnookerTournamentAPI.git
+   git clone https://github.com/LeoNybom/SnookerTournamentAPI.git
    ```
 
 2. Öppna `SnookerTournamentAPI.slnx` i Visual Studio.
